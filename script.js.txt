@@ -1,0 +1,127 @@
+const intro = document.getElementById("intro");
+const app = document.getElementById("app");
+const startBtn = document.getElementById("startBtn");
+
+const video = document.getElementById("video");
+const canvas = document.getElementById("output");
+const grid = document.getElementById("grid");
+
+const ctx = canvas.getContext("2d");
+const gtx = grid.getContext("2d");
+
+canvas.width = grid.width = window.innerWidth;
+canvas.height = grid.height = window.innerHeight;
+
+let blocks=[];
+let buildMode=false;
+let selected=null;
+let shapeIndex=0;
+const shapes=["SQUARE","CIRCLE","TRIANGLE"];
+
+const modeText=document.getElementById("mode");
+const shapeText=document.getElementById("shape");
+const selectedText=document.getElementById("selected");
+
+function dist(a,b){
+  return Math.hypot(a.x-b.x,a.y-b.y);
+}
+
+function drawBlocks(){
+  gtx.clearRect(0,0,grid.width,grid.height);
+  blocks.forEach(b=>{
+    gtx.fillStyle=b===selected?"lime":"cyan";
+    if(b.shape==="SQUARE") gtx.fillRect(b.x,b.y,40,40);
+    if(b.shape==="CIRCLE"){
+      gtx.beginPath();
+      gtx.arc(b.x,b.y,20,0,Math.PI*2);
+      gtx.fill();
+    }
+    if(b.shape==="TRIANGLE"){
+      gtx.beginPath();
+      gtx.moveTo(b.x,b.y);
+      gtx.lineTo(b.x+40,b.y);
+      gtx.lineTo(b.x+20,b.y-40);
+      gtx.closePath();
+      gtx.fill();
+    }
+  });
+}
+
+const hands = new Hands({
+  locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}`
+});
+
+hands.setOptions({
+  maxNumHands:1,
+  minDetectionConfidence:0.7,
+  minTrackingConfidence:0.7
+});
+
+hands.onResults(results=>{
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(!results.multiHandLandmarks.length) return;
+
+  const lm = results.multiHandLandmarks[0];
+  const thumb=lm[4], index=lm[8], middle=lm[12];
+
+  const px=index.x*canvas.width;
+  const py=index.y*canvas.height;
+
+  const dTI=dist(thumb,index);
+  const dIM=dist(index,middle);
+
+  // Select
+  if(dTI<0.03 && dIM<0.03){
+    selected=null;
+    blocks.forEach(b=>{
+      if(Math.hypot(b.x-px,b.y-py)<40) selected=b;
+    });
+    selectedText.innerText = selected?"YES":"NONE";
+  }
+
+  // Build / grab
+  if(dTI<0.03){
+    buildMode=true;
+    modeText.innerText="BUILD";
+    if(!selected){
+      blocks.push({x:px,y:py,shape:shapes[shapeIndex]});
+    }
+  }else{
+    buildMode=false;
+    modeText.innerText="IDLE";
+  }
+
+  // Move selected
+  if(buildMode && selected){
+    selected.x=px;
+    selected.y=py;
+  }
+
+  // Change shape
+  if(dIM<0.03){
+    shapeIndex=(shapeIndex+1)%shapes.length;
+    shapeText.innerText=shapes[shapeIndex];
+    if(selected) selected.shape=shapes[shapeIndex];
+  }
+
+  // Delete (open palm approx)
+  if(dTI>0.15 && dIM>0.15 && selected){
+    blocks=blocks.filter(b=>b!==selected);
+    selected=null;
+    selectedText.innerText="NONE";
+  }
+
+  drawBlocks();
+});
+
+const camera = new Camera(video,{
+  onFrame: async()=>{await hands.send({image:video});},
+  width:640,
+  height:480
+});
+
+startBtn.onclick=()=>{
+  intro.classList.add("hidden");
+  app.classList.remove("hidden");
+  camera.start();
+};

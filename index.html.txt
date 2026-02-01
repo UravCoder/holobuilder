@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>HoloBuilder</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div id="intro">
+  <h1>HOLOBUILDER</h1>
+  <p>Build with your hands in holographic space</p>
+
+  <div class="guide">
+    <div>🤏 Thumb + Index → Build / Grab</div>
+    <div>🤌 Thumb + Index + Middle → Select</div>
+    <div>✋ Open Palm → Delete</div>
+    <div>✌ Index + Middle → Change Shape</div>
+  </div>
+
+  <button id="startBtn">BEGIN</button>
+</div>
+
+<div id="app" class="hidden">
+  <video id="video" autoplay></video>
+  <canvas id="output"></canvas>
+  <canvas id="grid"></canvas>
+
+  <div class="hud">
+    <p>MODE: <span id="mode">IDLE</span></p>
+    <p>SHAPE: <span id="shape">SQUARE</span></p>
+    <p>SELECTED: <span id="selected">NONE</span></p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>

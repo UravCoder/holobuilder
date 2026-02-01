@@ -1,0 +1,45 @@
+body {
+  margin:0;
+  background: radial-gradient(circle,#020024,#090979,#00d4ff);
+  overflow:hidden;
+  font-family:Orbitron,sans-serif;
+  color:cyan;
+}
+
+#intro{
+  position:fixed;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(135deg,#000428,#004e92);
+}
+
+.guide div{margin:8px;font-size:1.1em;}
+
+button{
+  margin-top:20px;
+  padding:15px 30px;
+  background:black;
+  color:cyan;
+  border:1px solid cyan;
+  cursor:pointer;
+  box-shadow:0 0 20px cyan;
+}
+
+.hidden{display:none;}
+
+video,canvas{position:absolute;top:0;left:0;}
+#grid{z-index:5;}
+#output{z-index:3;}
+
+.hud{
+  position:absolute;
+  bottom:20px;
+  left:20px;
+  background:rgba(0,0,0,0.6);
+  border:1px solid cyan;
+  padding:10px;
+  box-shadow:0 0 15px cyan;
+}
